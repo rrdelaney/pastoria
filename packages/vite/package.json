@@ -34,7 +34,7 @@
     "dotenv": "catalog:",
     "picocolors": "catalog:",
     "prettier": "^3.6.2",
-    "typescript": "7.1.0-beta",
+    "typescript": "catalog:",
     "vite-plugin-cjs-interop": "^2.4.4"
   },
   "devDependencies": {

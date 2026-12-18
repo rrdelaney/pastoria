@@ -3,10 +3,12 @@ minimumReleaseAgeExclude:
   - '@oxfmt/*'
   - '@oxlint/*'
   - '@oxlint-tsgolint/*'
+  - '@typescript/typescript-*'
   - '@voidzero-dev/*'
   - oxfmt
   - oxlint
   - oxlint-tsgolint
+  - typescript
   - vite
   - vite-plus
 
@@ -37,7 +39,7 @@ catalog:
   relay-compiler: ^20.1.1
   relay-runtime: ^20.1.1
   tailwindcss: ^4.1.14
-  typescript: ^6.0.2
+  typescript: 7.1.2
   vite: ^8.0.5
   vite-plus: ^0.1.16
   vitest: ^4.1.2
