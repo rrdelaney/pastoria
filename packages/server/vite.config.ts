@@ -12,7 +12,7 @@ export default defineConfig({
     format: ['esm'],
     dts: true,
     deps: {
-      skipNodeModulesBundle: true,
+      neverBundle: true,
     },
   },
 });

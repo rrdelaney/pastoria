@@ -1,4 +1,4 @@
-minimumReleaseAge: 10080
+minimumReleaseAge: 2880
 minimumReleaseAgeExclude:
   - '@oxfmt/*'
   - '@oxlint/*'
@@ -41,8 +41,8 @@ catalog:
   tailwindcss: ^4.1.14
   typescript: 7.1.2
   vite: ^8.0.5
-  vite-plus: ^0.1.16
-  vitest: ^4.1.2
+  vite-plus: 1.11.1
+  vitest: 5.1.2
   zod: ^3.25.76
 
 onlyBuiltDependencies:
@@ -52,9 +52,8 @@ onlyBuiltDependencies:
   - core-js-pure
   - esbuild
 overrides:
-  vite: 'catalog:'
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
   vitest: 'catalog:'
-  vitepress>vite: ^8
 peerDependencyRules:
   allowAny:
     - vite

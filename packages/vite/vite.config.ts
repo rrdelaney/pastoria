@@ -11,9 +11,9 @@ export default defineConfig({
   pack: {
     entry: ['src/cli.ts', 'src/vite.ts'],
     format: ['esm'],
-    dts: {oxc: true},
+    dts: {oxc: {}},
     deps: {
-      skipNodeModulesBundle: true,
+      neverBundle: true,
     },
   },
   test: {

@@ -11,16 +11,16 @@ export default defineConfig({
     tasks: {
       'generate:schema': {
         command: 'grats',
-        input: ['lib/schema/**'],
+        cache: {input: ['lib/schema/**']},
       },
       'generate:relay': {
         command: 'relay-compiler',
         dependsOn: ['generate:schema'],
-        input: ['__generated__/schema/**', 'lib/**', 'pastoria/**'],
+        cache: {input: ['__generated__/schema/**', 'lib/**', 'pastoria/**']},
       },
       generate: {
         command: 'pastoria',
-        input: ['pastoria/**'],
+        cache: {input: ['pastoria/**']},
         dependsOn: ['generate:relay'],
       },
     },
