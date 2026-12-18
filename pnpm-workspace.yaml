@@ -29,7 +29,7 @@ catalog:
   dotenv: ^16.6.1
   express: ^5.1.0
   graphql: 17.0.0-alpha.9
-  grats: ^0.0.33
+  grats: ^0.0.37
   picocolors: ^1.1.1
   react: ^19.2.0
   react-dom: ^19.2.0

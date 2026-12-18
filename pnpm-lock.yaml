@@ -46,8 +46,8 @@ catalogs:
       specifier: 17.0.0-alpha.9
       version: 17.0.0-alpha.9
     grats:
-      specifier: ^0.0.33
-      version: 0.0.33
+      specifier: ^0.0.37
+      version: 0.0.37
     picocolors:
       specifier: ^1.1.1
       version: 1.1.1
@@ -124,7 +124,7 @@ importers:
         version: 17.0.0-alpha.9
       grats:
         specifier: 'catalog:'
-        version: 0.0.33
+        version: 0.0.37(typescript@6.0.2)
       radix3:
         specifier: ^1.1.2
         version: 1.1.2
@@ -209,7 +209,7 @@ importers:
         version: 17.0.0-alpha.9
       grats:
         specifier: 'catalog:'
-        version: 0.0.33
+        version: 0.0.37(typescript@6.0.2)
       radix3:
         specifier: ^1.1.2
         version: 1.1.2
@@ -414,7 +414,7 @@ importers:
         version: 16.6.1
       grats:
         specifier: 'catalog:'
-        version: 0.0.33
+        version: 0.0.37(typescript@7.1.0-beta)
       picocolors:
         specifier: 'catalog:'
         version: 1.1.1
@@ -2351,10 +2351,6 @@ packages:
   comma-separated-tokens@2.0.3:
     resolution: {integrity: sha512-Fu4hJdvzeylCfQPp9SGWidpzrMs7tTrlu6Vb8XGaRGck8QSNZJJp538Wrb60Lax4fPwR64ViY468OIUTbRlGZg==}
 
-  commander@10.0.1:
-    resolution: {integrity: sha512-y4Mg2tXshplEbSGzx7amzPwKKOCGuoSRP/CjEdwwk0FOGlUbq6lKuoyDZTNZkmxHdJtp54hdfY/JUrdL7Xfdug==}
-    engines: {node: '>=14'}
-
   commander@14.0.1:
     resolution: {integrity: sha512-2JkV3gUZUVrbNA+1sjBOYLsMZ5cEEl8GTFP2a4AVz5hvasAMCQ1D2l2le/cX+pV4N6ZU17zjUahLpIXRrnWL8A==}
     engines: {node: '>=20'}
@@ -2635,10 +2631,12 @@ packages:
     resolution: {integrity: sha512-jVK1BsvX5pUIEpRDlEgeKJr80GAxl3B8ISsFDjXHtl2xAxMXVGTEFF4Q4R8NH0Gw7yMwcHDndkNjoNT5CbwHKA==}
     engines: {node: ^16.19.0 || ^18.14.0 || >=19.7.0}
 
-  grats@0.0.33:
-    resolution: {integrity: sha512-H63+GiOOlGHklPvP2+ItbSprx12BWBCUJ0aLvUL2BTzvgCB+tiIa9SZBXk8WywejfJZuF7QI2x99iCNpC/FX+g==}
-    engines: {node: '>=16 <=23'}
+  grats@0.0.37:
+    resolution: {integrity: sha512-im4Ri0ql9LJCpW2YYpHtKlkU9dC0BlGIOpHPTl6cTw1WAsBJMMjVeaqKnX5MlZEtvZRA8XpeoNPWq7DmTJbLxw==}
+    engines: {node: '>=20 <=24'}
     hasBin: true
+    peerDependencies:
+      typescript: '>=5.5'
 
   has-symbols@1.1.0:
     resolution: {integrity: sha512-1cDNdwJ2Jaohmb3sg4OmKaMBwuC48sYni5HUw2DvsC8LjGTLK9h+eb1X6RyuOHe4hT0ULCW68iomhjUoKUqlPQ==}
@@ -3485,11 +3483,6 @@ packages:
   type-is@2.0.1:
     resolution: {integrity: sha512-OZs6gsjF4vMp32qrCbiVSkrFmXtG/AZhY3t0iAMrMBiAZyV9oALtXO8hsrHbMXF9x6L3grlFuwW2oAz7cav+Gw==}
     engines: {node: '>= 0.6'}
-
-  typescript@5.5.4:
-    resolution: {integrity: sha512-Mtq29sKDAEYP7aljRgtPOpTvOfbwRWlS6dPRzwjdE+C0R4brX/GUyhHSecbHMFLNBLcJIPt9nl9yG5TZ1weH+Q==}
-    engines: {node: '>=14.17'}
-    hasBin: true
 
   typescript@6.0.2:
     resolution: {integrity: sha512-bGdAIrZ0wiGDo5l8c++HWtbaNCWTS4UTv7RaTH/ThVIgjkveJt83m74bBHMJkuCbslY8ixgLBVZJIOiQlQTjfQ==}
@@ -5366,8 +5359,6 @@ snapshots:
 
   comma-separated-tokens@2.0.3: {}
 
-  commander@10.0.1: {}
-
   commander@14.0.1: {}
 
   commander@2.20.3:
@@ -5654,12 +5645,15 @@ snapshots:
 
   graphql@17.0.0-alpha.9: {}
 
-  grats@0.0.33:
+  grats@0.0.37(typescript@6.0.2):
     dependencies:
-      commander: 10.0.1
       graphql: 16.11.0
-      semver: 7.7.3
-      typescript: 5.5.4
+      typescript: 6.0.2
+
+  grats@0.0.37(typescript@7.1.0-beta):
+    dependencies:
+      graphql: 16.11.0
+      typescript: 7.1.0-beta
 
   has-symbols@1.1.0: {}
 
@@ -6516,8 +6510,6 @@ snapshots:
       content-type: 1.0.5
       media-typer: 1.1.0
       mime-types: 3.0.1
-
-  typescript@5.5.4: {}
 
   typescript@6.0.2: {}
 
