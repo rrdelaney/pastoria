@@ -178,9 +178,9 @@ entrypoints, types).
   `app.tsx` and `environment.ts`) becomes a **nested entrypoint** (lazy
   sub-component). Its ID uses `#` to separate path from filename:
   - `pastoria/hello/[name]/banner.tsx` → `/hello/[name]#banner`
-- **`route.ts`** — files named `route.ts` become Express API handlers mounted at
-  the corresponding path:
-  - `pastoria/api/greet/[name]/route.ts` → Express: `/api/greet/:name`
+- **`route.ts`** — files named `route.ts` become Web API handlers mounted at the
+  corresponding path:
+  - `pastoria/api/greet/[name]/route.ts` → `/api/greet/:name`
 - **Reserved files** — `app.tsx`, `app.ts`, and `environment.ts` are framework
   config files and are never treated as routes.
 
@@ -448,7 +448,7 @@ export const getPreloadProps: GetPreloadProps<'/commander/[commander]'> = ({
      components
    - **`js_resource.ts`** — module registry mapping IDs to dynamic `import()`
      calls
-   - **`server.ts`** — imports/mounts all `route.ts` Express handlers
+   - **`server.ts`** — maps route paths to Web `route.ts` handlers
    - **`<name>.entrypoint.ts`** (one per resource) — Relay entrypoint objects
      with `getPreloadProps`, query refs, and schema
    - **`types.ts`** — global `PastoriaPageProps<R>` type augmentations
@@ -489,7 +489,7 @@ Two virtual modules are provided:
 - **`virtual:pastoria-entry-client.tsx`** — imports `createRouterApp` from
   generated router, hydrates React app
 - **`virtual:pastoria-entry-server.tsx`** — exports `createHandler()` that
-  mounts the router handler + API routes on Express
+  returns a Web Request handler for pages, GraphQL, and API routes
 
 In watch mode, the plugin watches `pastoria/**/*.tsx` changes and re-runs code
 generation automatically.

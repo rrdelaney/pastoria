@@ -1,14 +1,12 @@
 import babel from '@rolldown/plugin-babel';
 import stylexPluginImport from '@stylexjs/unplugin/vite';
 import react, {reactCompilerPreset} from '@vitejs/plugin-react';
-import cookieParser from 'cookie-parser';
-import express from 'express';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import pc from 'picocolors';
 import {
   createLogger,
-  type Manifest,
+  type Connect,
   type Plugin,
   type ViteDevServer,
 } from 'vite';
@@ -16,7 +14,7 @@ import {cjsInterop} from 'vite-plugin-cjs-interop';
 import {PastoriaAnalyzer} from './analyzer.js';
 import {PastoriaExecutionContext} from './generate.js';
 import {logInfo} from './logger.js';
-import {createHandler} from '@pastoria/server';
+import {createHandler, toNodeHandler, type ServerEntry} from '@pastoria/server';
 import dotenv from 'dotenv';
 
 const stylex =
@@ -28,9 +26,11 @@ const logger = createLogger('info', {
   prefix: pc.greenBright('[pastoria]'),
 });
 
-export function pastoria(): Plugin[] {
+export function pastoria({
+  target = 'node',
+}: {target?: 'node' | 'worker'} = {}): Plugin[] {
   return [
-    pastoriaEntryPlugin(),
+    pastoriaEntryPlugin(target === 'worker'),
     stylex({useCSSLayers: true}),
     react(),
     babel({
@@ -43,7 +43,7 @@ export function pastoria(): Plugin[] {
   ];
 }
 
-function pastoriaEntryPlugin(): Plugin {
+function pastoriaEntryPlugin(workerTarget: boolean): Plugin {
   const clientEntryModuleId = 'virtual:pastoria-entry-client.tsx';
   const serverEntryModuleId = 'virtual:pastoria-entry-server.tsx';
   // Created lazily so builds that never generate don't start a tsgo process.
@@ -67,10 +67,12 @@ function pastoriaEntryPlugin(): Plugin {
 
   let mode: ViteMode = 'development';
   let shouldGenerateOnBuildStart = false;
+  let worker = false;
 
   return {
     name: 'pastoria',
-    config() {
+    config(_, {command}) {
+      worker = workerTarget && command === 'build';
       return {
         appType: 'custom' as const,
         builder: {},
@@ -85,7 +87,18 @@ function pastoriaEntryPlugin(): Plugin {
           },
         },
         ssr: {
-          noExternal: ['@pastoria/runtime'],
+          target: worker ? 'webworker' : 'node',
+          resolve: worker
+            ? {
+                conditions: [
+                  'workerd',
+                  'module',
+                  'browser',
+                  'development|production',
+                ],
+              }
+            : undefined,
+          noExternal: worker ? true : ['@pastoria/runtime'],
         },
         environments: {
           ssr: {
@@ -94,6 +107,7 @@ function pastoriaEntryPlugin(): Plugin {
               ssr: true,
               rollupOptions: {
                 input: 'virtual:pastoria-entry-server.tsx',
+                output: worker ? {entryFileNames: 'worker.js'} : undefined,
               },
             },
           },
@@ -113,21 +127,13 @@ function pastoriaEntryPlugin(): Plugin {
       dotenv.config();
 
       return () => {
-        server.middlewares.use(
-          express()
-            .use(cookieParser())
-            .use(createPastoriaDevRouteHandler(server)),
-        );
+        server.middlewares.use(createPastoriaDevRouteHandler(server));
       };
     },
     async configurePreviewServer(server) {
       dotenv.config();
 
-      const app = express()
-        .use(cookieParser())
-        .use(await createHandler());
-
-      server.middlewares.use(app);
+      server.middlewares.use(await createHandler());
     },
     resolveId(id) {
       if (id === clientEntryModuleId) {
@@ -140,7 +146,7 @@ function pastoriaEntryPlugin(): Plugin {
       if (id === clientEntryModuleId) {
         return generateClientEntry(mode);
       } else if (id === serverEntryModuleId) {
-        return generateServerEntry();
+        return generateServerEntry(worker);
       }
     },
     async buildStart() {
@@ -177,30 +183,24 @@ function pastoriaEntryPlugin(): Plugin {
   };
 }
 
-interface ServerEntry {
-  createHandler(
-    this: void,
-    persistedQueries: {
-      [hash: string]: string;
-    },
-    manifest?: Manifest,
-  ): express.Router;
-}
-
 function createPastoriaDevRouteHandler(
   viteServer: ViteDevServer,
-): express.Handler {
+): Connect.NextHandleFunction {
   return async (req, res, next) => {
-    const persistedQueries = JSON.parse(
-      await readFile('__generated__/router/persisted_queries.json', 'utf-8'),
-    );
+    try {
+      const persistedQueries = JSON.parse(
+        await readFile('__generated__/router/persisted_queries.json', 'utf-8'),
+      );
 
-    const {createHandler: createDevHander} = (await viteServer.ssrLoadModule(
-      'virtual:pastoria-entry-server.tsx',
-    )) as ServerEntry;
+      const {createHandler: createDevHandler} = (await viteServer.ssrLoadModule(
+        'virtual:pastoria-entry-server.tsx',
+      )) as ServerEntry;
 
-    const handler = createDevHander(persistedQueries);
-    handler(req, res, next);
+      const handler = createDevHandler(persistedQueries);
+      await toNodeHandler(handler)(req, res, next);
+    } catch (error) {
+      next(error);
+    }
   };
 }
 
@@ -220,7 +220,7 @@ main();
 `;
 }
 
-function generateServerEntry(): string {
+function generateServerEntry(worker: boolean): string {
   return `// Generated by Pastoria.
 import {JSResource} from '#genfiles/router/js_resource';
 import {
@@ -228,10 +228,9 @@ import {
   router__createAppFromEntryPoint,
   router__loadEntryPoint,
 } from '#genfiles/router/router';
-import {router as serverRouter} from '#genfiles/router/server';
+import {apiRoutes} from '#genfiles/router/server';
 import App from '#pastoria/app';
 import environment from '#pastoria/environment';
-import express from 'express';
 import {createRouterHandler} from '@pastoria/runtime/server';
 import type {Manifest} from 'vite';
 
@@ -239,7 +238,7 @@ export function createHandler(
   persistedQueries: Record<string, string>,
   manifest?: Manifest,
 ) {
-  const routeHandler = createRouterHandler(
+  return createRouterHandler(
     listRoutes(),
     JSResource.srcOfModuleId,
     router__loadEntryPoint,
@@ -248,13 +247,23 @@ export function createHandler(
     environment,
     persistedQueries,
     manifest,
+    apiRoutes,
   );
+}
+${
+  worker
+    ? `
+import manifest from '/dist/client/.vite/manifest.json';
+import queries from '/__generated__/router/persisted_queries.json';
 
-  const router = express.Router();
-  router.use(routeHandler);
-  router.use(serverRouter)
-
-  return router;
+const handler = createHandler(queries, manifest);
+export default {
+  fetch(request: Request) {
+    return handler(request);
+  },
+};
+`
+    : ''
 }
 `;
 }

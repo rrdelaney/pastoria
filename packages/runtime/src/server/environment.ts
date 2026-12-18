@@ -1,4 +1,3 @@
-import type {Request} from 'express';
 import type {GraphQLSchema} from 'graphql';
 
 export interface PastoriaConfig {
@@ -14,7 +13,7 @@ export interface PastoriaConfig {
    * The context is passed to GraphQL resolvers and is available
    * throughout the request lifecycle.
    *
-   * @param req - The Express request object
+   * @param req - The Web Request
    * @returns The context object, or a promise that resolves to it
    */
   createContext?: (req: Request) => unknown;
@@ -43,7 +42,7 @@ export interface PastoriaConfig {
    * Called in production for each plain text query; returning true lets it
    * execute. Use this to admit trusted clients, for example by API key.
    *
-   * @param req - The Express request object
+   * @param req - The Web Request
    * @returns Whether the plain text query may run
    */
   allowPlainTextQuery?: (req: Request) => boolean | Promise<boolean>;

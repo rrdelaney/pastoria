@@ -12,9 +12,6 @@ catalogs:
     '@tailwindcss/vite':
       specifier: ^4.2.1
       version: 4.2.1
-    '@types/cookie-parser':
-      specifier: ^1.4.9
-      version: 1.4.9
     '@types/express':
       specifier: ^5.0.3
       version: 5.0.3
@@ -39,9 +36,6 @@ catalogs:
     commander:
       specifier: ^14.0.1
       version: 14.0.1
-    cookie-parser:
-      specifier: ^1.4.7
-      version: 1.4.7
     dotenv:
       specifier: ^16.6.1
       version: 16.6.1
@@ -125,9 +119,6 @@ importers:
       dotenv:
         specifier: 'catalog:'
         version: 16.6.1
-      express:
-        specifier: 'catalog:'
-        version: 5.1.0
       graphql:
         specifier: 'catalog:'
         version: 17.0.0-alpha.9
@@ -159,9 +150,6 @@ importers:
       '@tailwindcss/vite':
         specifier: 'catalog:'
         version: 4.2.1(vite@8.0.5(@types/node@22.18.12)(jiti@2.6.1)(terser@5.44.0)(yaml@2.8.1))
-      '@types/express':
-        specifier: 'catalog:'
-        version: 5.0.3
       '@types/node':
         specifier: 'catalog:'
         version: 22.18.12
@@ -216,9 +204,6 @@ importers:
       dotenv:
         specifier: 'catalog:'
         version: 16.6.1
-      express:
-        specifier: 'catalog:'
-        version: 5.1.0
       graphql:
         specifier: 'catalog:'
         version: 17.0.0-alpha.9
@@ -247,9 +232,6 @@ importers:
       '@pastoria/vite':
         specifier: workspace:*
         version: link:../../packages/vite
-      '@types/express':
-        specifier: 'catalog:'
-        version: 5.0.3
       '@types/node':
         specifier: 'catalog:'
         version: 22.18.12
@@ -314,19 +296,16 @@ importers:
 
   packages/runtime:
     dependencies:
+      cookie:
+        specifier: ^1.0.2
+        version: 1.1.1
       dataloader:
         specifier: ^2.2.3
         version: 2.2.3
       radix3:
         specifier: ^1.1.2
         version: 1.1.2
-      serialize-javascript:
-        specifier: ^6.0.2
-        version: 6.0.2
     devDependencies:
-      '@types/express':
-        specifier: 'catalog:'
-        version: 5.0.3
       '@types/node':
         specifier: 'catalog:'
         version: 22.18.12
@@ -342,12 +321,6 @@ importers:
       '@types/relay-runtime':
         specifier: 'catalog:'
         version: 19.0.3
-      '@types/serialize-javascript':
-        specifier: ^5.0.4
-        version: 5.0.4
-      express:
-        specifier: 'catalog:'
-        version: 5.1.0
       graphql:
         specifier: 'catalog:'
         version: 17.0.0-alpha.9
@@ -378,9 +351,6 @@ importers:
 
   packages/server:
     dependencies:
-      cookie-parser:
-        specifier: 'catalog:'
-        version: 1.4.7
       dotenv:
         specifier: 'catalog:'
         version: 16.6.1
@@ -394,9 +364,6 @@ importers:
       '@pastoria/runtime':
         specifier: workspace:*
         version: link:../runtime
-      '@types/cookie-parser':
-        specifier: 'catalog:'
-        version: 1.4.9(@types/express@5.0.3)
       '@types/express':
         specifier: 'catalog:'
         version: 5.0.3
@@ -442,15 +409,9 @@ importers:
       commander:
         specifier: 'catalog:'
         version: 14.0.1
-      cookie-parser:
-        specifier: 'catalog:'
-        version: 1.4.7
       dotenv:
         specifier: 'catalog:'
         version: 16.6.1
-      express:
-        specifier: 'catalog:'
-        version: 5.1.0
       grats:
         specifier: 'catalog:'
         version: 0.0.33
@@ -476,12 +437,6 @@ importers:
       '@types/babel__core':
         specifier: ^7.20.5
         version: 7.20.5
-      '@types/cookie-parser':
-        specifier: 'catalog:'
-        version: 1.4.9(@types/express@5.0.3)
-      '@types/express':
-        specifier: 'catalog:'
-        version: 5.0.3
       '@types/node':
         specifier: 'catalog:'
         version: 22.18.12
@@ -1773,11 +1728,6 @@ packages:
   '@types/connect@3.4.38':
     resolution: {integrity: sha512-K6uROf1LD88uDQqJCktA4yzL1YYAK6NgfsI0v/mTgyPKWsX1CnJ0XPSDhViejru1GcRkLWb8RlzFYJRqGUbaug==}
 
-  '@types/cookie-parser@1.4.9':
-    resolution: {integrity: sha512-tGZiZ2Gtc4m3wIdLkZ8mkj1T6CEHb35+VApbL2T14Dew8HA7c+04dmKqsKRNC+8RJPm16JEK0tFSwdZqubfc4g==}
-    peerDependencies:
-      '@types/express': '*'
-
   '@types/deep-eql@4.0.2':
     resolution: {integrity: sha512-c9h9dVVMigMPc4bwTvC5dxqtqJZwQPePsWjPlpSOnojbor6pGqdk541lfA7AqFQr5pB1BRdq0juY9db81BwyFw==}
 
@@ -1854,9 +1804,6 @@ packages:
 
   '@types/send@1.2.0':
     resolution: {integrity: sha512-zBF6vZJn1IaMpg3xUF25VK3gd3l8zwE0ZLRX7dsQyQi+jp4E8mMDJNGDYnYse+bQhYwWERTxVwHpi3dMOq7RKQ==}
-
-  '@types/serialize-javascript@5.0.4':
-    resolution: {integrity: sha512-Z2R7UKFuNWCP8eoa2o9e5rkD3hmWxx/1L0CYz0k2BZzGh0PhEVMp9kfGiqEml/0IglwNERXZ2hwNzIrSz/KHTA==}
 
   '@types/serve-static@1.15.9':
     resolution: {integrity: sha512-dOTIuqpWLyl3BBXU3maNQsS4A3zuuoYRNIvYSxxhebPfXg2mzWQEPne/nlJ37yOse6uGgR386uTpdsx4D0QZWA==}
@@ -2426,13 +2373,6 @@ packages:
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
 
-  cookie-parser@1.4.7:
-    resolution: {integrity: sha512-nGUvgXnotP3BsjiLX2ypbQnWoGUPIIfHQNZkkC668ntrzGWEZVW70HDEB1qnNGMicPje6EttlIgzo51YSwNQGw==}
-    engines: {node: '>= 0.8.0'}
-
-  cookie-signature@1.0.6:
-    resolution: {integrity: sha512-QADzlaHc8icV8I7vbaJXJwod9HWYp8uCqf1xa4OfNu1T7JVxQIrUgOWtHdNDtPiywmFbiS12VjotIXLrKM3orQ==}
-
   cookie-signature@1.2.2:
     resolution: {integrity: sha512-D76uU73ulSXrD1UXF4KE2TMxVVwhsnCgfAyTg9k8P6KGZjlXKrOLe4dJQKI3Bxi5wjesZoFXJWElNWBjPZMbhg==}
     engines: {node: '>=6.6.0'}
@@ -2440,6 +2380,10 @@ packages:
   cookie@0.7.2:
     resolution: {integrity: sha512-yki5XnKuf750l50uGTllt6kKILY4nQ1eNIQatoXEByZ5dWgnKqbnqmTrBE5B4N7lrMJKQ2ytWMiTO2o0v6Ew/w==}
     engines: {node: '>= 0.6'}
+
+  cookie@1.1.1:
+    resolution: {integrity: sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==}
+    engines: {node: '>=18'}
 
   cosmiconfig@5.2.1:
     resolution: {integrity: sha512-H65gsXo1SKjf8zmrJ67eJk8aIRKV5ff2D4uKZIBZShbhGSpEmsQOPW/SKMKYhSTrqR7ufy6RP69rPogdaPh/kA==}
@@ -3270,9 +3214,6 @@ packages:
   radix3@1.1.2:
     resolution: {integrity: sha512-b484I/7b8rDEdSDKckSSBA8knMpcdsXudlE/LNL639wFoHKwLbEkQFZHWEYwDC0wa0FKUcCY+GAF73Z7wxNVFA==}
 
-  randombytes@2.1.0:
-    resolution: {integrity: sha512-vYl3iOX+4CKUWuxGi9Ukhie6fsqXqS9FE2Zaic4tNFD2N2QQaXOMFbuKK4QmDHC0JO6B1Zp41J0LpT0oR68amQ==}
-
   range-parser@1.2.1:
     resolution: {integrity: sha512-Hrgsx+orqoygnmhFbKaHE6c296J+HTAQXoxEF6gNupROmmGJRoyzfG3ccAveqCBrwr/2yxQ5BVd/GTl5agOwSg==}
     engines: {node: '>= 0.6'}
@@ -3377,9 +3318,6 @@ packages:
   send@1.2.0:
     resolution: {integrity: sha512-uaW0WwXKpL9blXE2o0bRhoL2EGXIrZxQ2ZQ4mgcfoBxdFmQold+qWsD2jLrfZ0trjKL6vOw0j//eAwcALFjKSw==}
     engines: {node: '>= 18'}
-
-  serialize-javascript@6.0.2:
-    resolution: {integrity: sha512-Saa1xPByTTq2gdeFZYLLo+RFE35NHZkAbqZeWNd3BpzppeVisAqpDjcp8dyf6uIvEqJRd46jemmyA4iFIeVk8g==}
 
   serve-static@2.2.0:
     resolution: {integrity: sha512-61g9pCh0Vnh7IutZjtLGGpTA355+OPn2TyDv/6ivP2h/AdAVX9azsoxmg2/M6nZeQZNYBEwIcsne1mJd9oQItQ==}
@@ -4821,10 +4759,6 @@ snapshots:
     dependencies:
       '@types/node': 24.9.1
 
-  '@types/cookie-parser@1.4.9(@types/express@5.0.3)':
-    dependencies:
-      '@types/express': 5.0.3
-
   '@types/deep-eql@4.0.2': {}
 
   '@types/degit@2.8.6': {}
@@ -4906,8 +4840,6 @@ snapshots:
   '@types/send@1.2.0':
     dependencies:
       '@types/node': 24.9.1
-
-  '@types/serialize-javascript@5.0.4': {}
 
   '@types/serve-static@1.15.9':
     dependencies:
@@ -5449,16 +5381,11 @@ snapshots:
 
   convert-source-map@2.0.0: {}
 
-  cookie-parser@1.4.7:
-    dependencies:
-      cookie: 0.7.2
-      cookie-signature: 1.0.6
-
-  cookie-signature@1.0.6: {}
-
   cookie-signature@1.2.2: {}
 
   cookie@0.7.2: {}
+
+  cookie@1.1.1: {}
 
   cosmiconfig@5.2.1:
     dependencies:
@@ -6273,10 +6200,6 @@ snapshots:
 
   radix3@1.1.2: {}
 
-  randombytes@2.1.0:
-    dependencies:
-      safe-buffer: 5.2.1
-
   range-parser@1.2.1: {}
 
   raw-body@3.0.1:
@@ -6430,10 +6353,6 @@ snapshots:
       statuses: 2.0.2
     transitivePeerDependencies:
       - supports-color
-
-  serialize-javascript@6.0.2:
-    dependencies:
-      randombytes: 2.1.0
 
   serve-static@2.2.0:
     dependencies:

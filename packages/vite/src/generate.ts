@@ -311,7 +311,7 @@ export class PastoriaExecutionContext {
         namedImports: [{name: 'default', alias: importAlias}],
       });
 
-      statements.push(`router.use('${routePath}', ${importAlias});\n`);
+      statements.push(`apiRoutes['${routePath}'] = ${importAlias};\n`);
 
       logInfo(
         'Created server route',

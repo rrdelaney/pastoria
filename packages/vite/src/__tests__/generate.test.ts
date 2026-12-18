@@ -294,19 +294,19 @@ export default function Sidebar() {
   });
 
   describe('server route', () => {
-    it('generates a server.ts with express route handler', async () => {
+    it('generates a server.ts with a Web route handler', async () => {
       const result = await generate({
         '/pastoria/api/greet/[name]/route.ts': `
-export default function handler(req: unknown, res: {json(v: unknown): void}) {
-  res.json({greeting: 'hello'});
+export default function handler() {
+  return Response.json({greeting: 'hello'});
 }
 `,
       });
 
       // Should have an import from the route file
       expect(result.server).toContain('../../pastoria/api/greet/[name]/route');
-      // Should register the route with express
-      expect(result.server).toContain("router.use('/api/greet/:name'");
+      // Should register the route in the API route table
+      expect(result.server).toContain("apiRoutes['/api/greet/:name']");
 
       expect(result.server).toMatchSnapshot();
     });
@@ -326,13 +326,13 @@ export default function AboutPage() {
 }
 `,
         '/pastoria/api/health/route.ts': `
-export default function health(req: any, res: any) {
-  res.json({ok: true});
+export default function health() {
+  return Response.json({ok: true});
 }
 `,
         '/pastoria/api/greet/[name]/route.ts': `
-export default function greet(req: any, res: any) {
-  res.json({greeting: 'hello'});
+export default function greet() {
+  return Response.json({greeting: 'hello'});
 }
 `,
       });

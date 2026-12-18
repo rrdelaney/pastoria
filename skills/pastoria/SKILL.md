@@ -20,7 +20,7 @@ pastoria/              # All routes and app config
   globals.css          # Global styles
   <route>/page.tsx     # Routable pages
   <route>/other.tsx    # Nested entrypoints (lazy sub-components)
-  <route>/route.ts     # Server API routes (Express handlers)
+  <route>/route.ts     # Server API routes (Web handlers)
 __generated__/         # Generated code — never hand-edit
   router/              # Pastoria-generated router, entrypoints, types
   queries/             # Relay-generated query artifacts
@@ -39,7 +39,7 @@ Required path aliases (in `package.json` `"imports"` and `tsconfig.json`
 | `pastoria/<path>/page.tsx`         | Route at `/<path>`                |
 | `pastoria/<path>/[param]/page.tsx` | Dynamic route at `/<path>/:param` |
 | `pastoria/<path>/other.tsx`        | Nested entrypoint `/<path>#other` |
-| `pastoria/<path>/route.ts`         | Express API handler at `/<path>`  |
+| `pastoria/<path>/route.ts`         | Web API handler at `/<path>`      |
 
 Reserved files (never treated as routes): `app.tsx`, `app.ts`, `environment.ts`.
 
@@ -258,18 +258,21 @@ passes via `<EntryPointContainer props={...} />`.
 
 ## API Routes
 
-A `route.ts` file with a default-exported Express router:
+Each `route.ts` under `pastoria/` default exports a function that takes a Web
+`Request` and decoded path parameters. Return a `Response` or a promise of one.
+The handler receives all HTTP methods at its exact path.
 
-```ts
-import express from 'express';
+```ts [pastoria/api/greet/[name]/route.ts]
+import type {RouteHandler} from '@pastoria/runtime/server';
 
-const router = express.Router({mergeParams: true});
+const greet: RouteHandler = (request, {name}) => {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response(null, {status: 405, headers: {Allow: 'GET, HEAD'}});
+  }
+  return Response.json({greeting: `Hello ${name}`});
+};
 
-router.get<'/', {name: string}>('/', (req, res) => {
-  res.json({greeting: `Hello ${req.params.name}`});
-});
-
-export default router;
+export default greet;
 ```
 
 ## Client-Side Navigation

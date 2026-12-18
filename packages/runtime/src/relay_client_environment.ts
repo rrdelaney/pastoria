@@ -1,4 +1,3 @@
-import type {Request} from 'express';
 import {
   EnvironmentProviderOptions,
   IEnvironmentProvider,
@@ -23,7 +22,7 @@ export type EnvironmentProvider =
   IEnvironmentProvider<EnvironmentProviderOptions>;
 
 export interface RelayResolverContext {
-  cookies?: Request['cookies'];
+  cookies?: Record<string, string | undefined>;
 }
 
 export const PASTORIA_ID_EXTENSION = 'pastoria-id';

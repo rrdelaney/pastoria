@@ -2,7 +2,11 @@ import {pastoria} from '@pastoria/vite';
 import {defineConfig} from 'vite-plus';
 
 export default defineConfig({
-  plugins: [pastoria()],
+  plugins: [
+    pastoria({
+      target: process.env.PASTORIA_TARGET === 'worker' ? 'worker' : 'node',
+    }),
+  ],
   run: {
     tasks: {
       'generate:schema': {

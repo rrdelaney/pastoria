@@ -32,3 +32,18 @@ jobs:
 
       - name: Build examples
         run: vp run --filter '@pastoria/example-*' build
+
+      - name: Check Worker build
+        working-directory: examples/starter
+        run: |
+          PASTORIA_TARGET=worker vp build
+          node --disallow-code-generation-from-strings --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          globalThis.process = undefined;
+          globalThis.MessageChannel = undefined;
+          const {default: app} = await import('./dist/server/worker.js');
+          const api = await app.fetch(new Request('https://example.org/api/greet/Ryan'));
+          assert.equal(await api.text(), 'Hello Ryan');
+          const page = await app.fetch(new Request('https://example.org/hello/Ryan'));
+          assert.match(await page.text(), /Hello, Ryan!/);
+          JS

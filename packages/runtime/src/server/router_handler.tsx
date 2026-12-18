@@ -1,7 +1,7 @@
-import express from 'express';
+import {createRouter} from 'radix3';
 import {DocumentNode, execute, parse, specifiedRules, validate} from 'graphql';
 import {ComponentType, PropsWithChildren} from 'react';
-import {renderToPipeableStream} from 'react-dom/server';
+import {renderToReadableStream} from 'react-dom/server';
 import {
   createOperationDescriptor,
   GraphQLResponse,
@@ -10,7 +10,6 @@ import {
   PayloadData,
   PreloadableQueryRegistry,
 } from 'relay-runtime';
-import serialize from 'serialize-javascript';
 import type {Manifest} from 'vite-plus';
 import {z} from 'zod/v4-mini';
 import {
@@ -53,22 +52,56 @@ const requestSchema = z.object({
   extensions: z.nullish(jsonSchema),
 });
 
-function createAbortControllFromRes(res: express.Response): AbortController {
-  const controller = new AbortController();
-  res.on('close', () => {
-    if (!res.writableEnded) {
-      controller.abort();
-    }
-  });
+export type RouteHandler = (
+  request: Request,
+  params: Record<string, string>,
+) => Response | Promise<Response>;
 
-  return controller;
+export type FetchHandler = (
+  request: Request,
+  onNotFound?: () => Response,
+) => Promise<Response>;
+
+function isProduction() {
+  return (
+    typeof process === 'undefined' || process.env.NODE_ENV === 'production'
+  );
 }
+
+// Bound GraphQL requests even when the client omits Content-Length.
+const maxGraphQLBytes = 100 * 1024;
+
+async function readGraphQLBody(request: Request) {
+  const reader = request.body?.getReader();
+  if (!reader) return new Response('Invalid JSON', {status: 400});
+  const decoder = new TextDecoder();
+  let text = '';
+  let bytes = 0;
+  try {
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > maxGraphQLBytes) {
+        void reader.cancel();
+        return new Response('Payload Too Large', {status: 413});
+      }
+      text += decoder.decode(value, {stream: true});
+    }
+    return requestSchema.safeParse(JSON.parse(text + decoder.decode()));
+  } catch {
+    return new Response('Invalid JSON', {status: 400});
+  }
+}
+
+const htmlHeaders = {'Content-Type': 'text/html; charset=utf-8'};
 
 function createGraphqlHandler(
   environment: PastoriaEnvironment,
   persistedQueries: Record<string, string>,
-): express.Handler {
-  const parsedPersistedQueries: Record<string, DocumentNode> = {};
+) {
+  const parsedPersistedQueries: Record<string, DocumentNode> =
+    Object.create(null);
   for (const [id, doc] of Object.entries(persistedQueries)) {
     try {
       parsedPersistedQueries[id] = parse(doc);
@@ -78,26 +111,29 @@ function createGraphqlHandler(
     }
   }
 
-  return async (req, res) => {
+  return async (req: Request) => {
     const allowGraphiQL =
-      process.env.NODE_ENV !== 'production' ||
-      environment.enableGraphiQLInProduction;
+      !isProduction() || environment.enableGraphiQLInProduction;
 
     if (req.method === 'GET' && allowGraphiQL) {
-      return res.status(200).send(graphiqlScript());
+      return new Response(graphiqlScript(), {headers: htmlHeaders});
     } else if (req.method !== 'POST') {
-      return res.sendStatus(404);
+      return new Response('Not Found', {status: 404});
     }
 
-    if (req.headers['content-type'] !== 'application/json') {
-      return res
-        .status(400)
-        .send(`Unsupported Content-Type: ${req.headers['content-type']}`);
+    const contentType = req.headers.get('content-type');
+    if (
+      contentType?.split(';')[0]?.trim().toLowerCase() !== 'application/json'
+    ) {
+      return new Response(`Unsupported Content-Type: ${contentType}`, {
+        status: 400,
+      });
     }
 
-    const requestDataResult = requestSchema.safeParse(req.body);
+    const requestDataResult = await readGraphQLBody(req);
+    if (requestDataResult instanceof Response) return requestDataResult;
     if (requestDataResult.error != null) {
-      return res.status(200).send({
+      return Response.json({
         errors: requestDataResult.error.issues,
       });
     }
@@ -113,23 +149,24 @@ function createGraphqlHandler(
     if (typeof queryExtensions?.[PASTORIA_ID_EXTENSION] === 'string') {
       const persistedQueryId = queryExtensions?.[PASTORIA_ID_EXTENSION];
       if (parsedPersistedQueries[persistedQueryId] == null) {
-        return res
-          .status(400)
-          .send(`Unable to find persisted query: ${persistedQueryId}`);
+        return new Response(
+          `Unable to find persisted query: ${persistedQueryId}`,
+          {status: 400},
+        );
       }
 
       requestDocument = parsedPersistedQueries[persistedQueryId];
     } else if (querySource == null) {
-      return res.status(400).send('Query is required.');
+      return new Response('Query is required.', {status: 400});
     } else {
       // If persistedQueriesOnlyInProduction is enabled, reject plain text
       // queries in production unless allowPlainTextQuery admits the request.
       if (
-        process.env.NODE_ENV === 'production' &&
+        isProduction() &&
         environment.persistedQueriesOnlyInProduction &&
         !(await environment.allowPlainTextQuery(req))
       ) {
-        return res.status(200).send({
+        return Response.json({
           errors: [
             'Only persisted queries are allowed in production. Plain text queries are disabled.',
           ],
@@ -139,7 +176,9 @@ function createGraphqlHandler(
       try {
         requestDocument = parse(querySource);
       } catch (e) {
-        return res.status(400).send(`Could not parse query: ${e as string}`);
+        return new Response(`Could not parse query: ${e as string}`, {
+          status: 400,
+        });
       }
     }
 
@@ -149,26 +188,23 @@ function createGraphqlHandler(
       specifiedRules,
     );
     if (validationErrors.length) {
-      return res
-        .status(200)
-        .send({errors: validationErrors.map((e) => e.toString())});
+      return Response.json({errors: validationErrors.map((e) => e.toString())});
     }
 
-    const controller = createAbortControllFromRes(res);
     const graphqlResponse = await execute({
       document: requestDocument,
       schema: environment.schema,
       operationName,
       contextValue: await environment.createContext(req),
       variableValues: variables,
-      abortSignal: controller.signal,
+      abortSignal: req.signal,
     });
 
     graphqlResponse.errors?.forEach((err) => {
       console.error(err);
     });
 
-    return res.status(200).send(graphqlResponse);
+    return Response.json(graphqlResponse);
   };
 }
 
@@ -180,8 +216,8 @@ function createReactHandler(
   environment: PastoriaEnvironment,
   persistedQueries: Record<string, string>,
   manifest?: Manifest | null,
-): express.Handler {
-  return async (req, res) => {
+) {
+  return async (req: Request) => {
     const context = await environment.createContext(req);
     const provider = createServerEnvironment(
       req,
@@ -190,9 +226,9 @@ function createReactHandler(
       context,
     );
 
-    const ep = await loadEntryPoint(provider, req.originalUrl);
+    const ep = await loadEntryPoint(provider, req.url);
     const ops = ep == null ? [] : await loadQueries(ep);
-    const RouterApp = createAppFromEntryPoint(ep, provider, req.originalUrl);
+    const RouterApp = createAppFromEntryPoint(ep, provider, req.url);
 
     const {
       preloadModules,
@@ -201,7 +237,7 @@ function createReactHandler(
       bootstrapModules,
     } = bootstrapScripts(srcOfModuleId, ep, ops, manifest);
 
-    const {pipe} = renderToPipeableStream(
+    const stream = await renderToReadableStream(
       <RouterApp
         App={App}
         preloadModules={preloadModules}
@@ -213,12 +249,10 @@ function createReactHandler(
         onError(err, {componentStack}) {
           console.error(`Error at: ${componentStack}:`, err);
         },
-        onShellReady() {
-          res.setHeader('Content-Type', 'text/html');
-          pipe(res);
-        },
+        signal: req.signal,
       },
     );
+    return new Response(stream, {headers: htmlHeaders});
   };
 }
 
@@ -231,7 +265,8 @@ export function createRouterHandler(
   environment: PastoriaEnvironment,
   persistedQueries: Record<string, string>,
   manifest?: Manifest | null,
-): express.Router {
+  apiRoutes: Record<string, RouteHandler> = {},
+): FetchHandler {
   const graphqlHandler = createGraphqlHandler(environment, persistedQueries);
 
   const reactHandler = createReactHandler(
@@ -244,10 +279,49 @@ export function createRouterHandler(
     manifest,
   );
 
-  return express
-    .Router()
-    .use('/api/graphql', express.json(), graphqlHandler)
-    .get(routes, reactHandler);
+  const pages = createRouter();
+  for (const path of routes) pages.insert(path, {});
+  const api = createRouter<{handler: RouteHandler}>();
+  for (const [path, handler] of Object.entries(apiRoutes)) {
+    api.insert(path, {handler});
+  }
+
+  return async (request, onNotFound) => {
+    const {pathname} = new URL(request.url);
+    let response: Response;
+    if (pathname === '/api/graphql' || pathname === '/api/graphql/') {
+      response = await graphqlHandler(request);
+    } else if (
+      (request.method === 'GET' || request.method === 'HEAD') &&
+      pages.lookup(pathname)
+    ) {
+      response = await reactHandler(request);
+    } else {
+      const match = api.lookup(pathname);
+      if (!match) {
+        return typeof onNotFound === 'function'
+          ? onNotFound()
+          : new Response('Not Found', {status: 404});
+      }
+      let params: Record<string, string>;
+      try {
+        params = Object.fromEntries(
+          Object.entries(match.params ?? {}).map(([key, value]) => [
+            key,
+            decodeURIComponent(value),
+          ]),
+        );
+      } catch {
+        return new Response('Invalid path parameter', {status: 400});
+      }
+      response = await match.handler(request, params);
+    }
+    if (request.method === 'HEAD') {
+      await response.body?.cancel();
+      return new Response(null, response);
+    }
+    return response;
+  };
 }
 
 async function loadQueries(entryPoint: AnyPreloadedEntryPoint) {
@@ -316,7 +390,7 @@ function bootstrapScripts(
     preloadModules: [],
     preloadStylesheets: [],
     bootstrapModules: [],
-    bootstrapScriptContent: `window.__router_ops = ${serialize(ops)};`,
+    bootstrapScriptContent: `window.__router_ops = ${JSON.stringify(ops).replaceAll('<', '\\u003c')};`,
   };
 
   function crawlImports(moduleName: string) {
@@ -346,7 +420,7 @@ function bootstrapScripts(
     }
   }
 
-  if (process.env.NODE_ENV !== 'production') {
+  if (!isProduction()) {
     bootstrap.preloadStylesheets.push('/pastoria/globals.css');
     bootstrap.bootstrapModules.push(
       '/@vite/client',

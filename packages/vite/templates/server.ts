@@ -1,3 +1,3 @@
-import express from 'express';
+import type {RouteHandler} from '@pastoria/runtime/server';
 
-export const router = express.Router();
+export const apiRoutes: Record<string, RouteHandler> = {};

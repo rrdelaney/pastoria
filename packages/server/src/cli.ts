@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-import cookieParser from 'cookie-parser';
 import dotenv from 'dotenv';
 import express from 'express';
 import pc from 'picocolors';
@@ -12,7 +11,6 @@ async function createServer() {
   const handler = await createHandler();
 
   const app = express();
-  app.use(cookieParser());
   app.use(handler);
   app.use(express.static('dist/client'));
 

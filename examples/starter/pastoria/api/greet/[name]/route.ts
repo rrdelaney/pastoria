@@ -1,9 +1,10 @@
-import express from 'express';
+import type {RouteHandler} from '@pastoria/runtime/server';
 
-const router = express.Router({mergeParams: true});
+const greet: RouteHandler = (request, {name}) => {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response(null, {status: 405, headers: {Allow: 'GET, HEAD'}});
+  }
+  return new Response(`Hello ${name}`);
+};
 
-router.get<'/', {name: string}>('/', (req, res) => {
-  res.status(200).send(`Hello ${req.params.name}`);
-});
-
-export default router;
+export default greet;

@@ -1,4 +1,4 @@
-import {Request} from 'express';
+import {parse as parseCookie} from 'cookie';
 import {graphql, GraphQLSchema} from 'graphql';
 import {Environment, Network, RecordSource, Store} from 'relay-runtime';
 import {
@@ -34,6 +34,7 @@ export function createServerEnvironment(
       source,
       contextValue,
       variableValues: variables,
+      abortSignal: req.signal,
     });
 
     results.errors?.forEach((err) => {
@@ -44,7 +45,7 @@ export function createServerEnvironment(
   });
 
   const resolverContext: RelayResolverContext = {
-    cookies: req.cookies,
+    cookies: parseCookie(req.headers.get('cookie') ?? ''),
   };
 
   const env = new Environment({
